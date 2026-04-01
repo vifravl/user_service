@@ -1,0 +1,21 @@
+package school.faang.user_service.client;
+
+
+import feign.Logger;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import school.faang.user_service.config.context.UserContext;
+
+@Configuration
+public class FeignConfig {
+
+    @Bean
+    public FeignUserInterceptor feignUserInterceptor(UserContext userContext) {
+        return new FeignUserInterceptor(userContext);
+    }
+
+    @Bean
+    public Logger.Level feignLoggerLevel() {
+        return Logger.Level.FULL;
+    }
+}

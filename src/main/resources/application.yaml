@@ -1,0 +1,98 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${DB_USERNAME:user}
+    password: ${DB_PASSWORD:password}
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URL:http://localhost:9200}
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+
+  data:
+    redis:
+      port: ${REDIS_PORT:6379}
+      host: ${REDIS_HOST:localhost}
+      pool-config:
+        max-idle: 5
+        min-idle: 0
+        max-total: 10
+      elastic-search-key: ${ELASTIC_SEARCH_KEY:elasticSearchScore}
+      channels:
+        mentorship-channel:
+          name: mentorship_channel
+        follower-event-channel:
+          name: follower_event
+        ban_user_topic:
+          name: user_ban
+        recommendation_topic:
+          name: recommendation_topic
+        goal_completed_topic:
+          name: goal_complete
+        mentorship_accepted:
+          name: mentorship_accepted_topic
+        skill_acquired_topic:
+          name: skill_acquire
+        recommendation_received_topic:
+          name: recommendation_received_topic
+        user_search_appearance_topic:
+          name: user_search_appearance
+
+  task:
+    scheduling:
+      cron-elastic-search-data-sync: 0 0/10 * * * ?
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - openid
+              - profile
+              - email
+              - https://www.googleapis.com/auth/calendar
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    root: info
+
+services:
+  s3:
+    endpoint: ${S3_ENDPOINT:http://127.0.0.1:9000/}
+    accessKey: ${S3_ACCESS_KEY}
+    secretKey: ${S3_SECRET_KEY}
+    region: ${S3_REGION:us-east-1}
+    bucketName: ${S3_BUCKET:corpbucket}
+    isMocked: ${S3_MOCKED:false}
+
+  payment-service:
+    host: ${PAYMENT_SERVICE_HOST:http://localhost}
+    port: ${PAYMENT_SERVICE_PORT:9080}
+
+  user-service:
+    host: ${USER_SERVICE_HOST:http://localhost}
+    port: ${USER_SERVICE_PORT:8080}
+
+  project-service:
+    host: ${PROJECT_SERVICE_HOST:localhost}
+    port: ${PROJECT_SERVICE_PORT:8082}
+
+removeEventTime:
+  cron: ${REMOVE_EVENT_CRON:0 0 * * * *}
